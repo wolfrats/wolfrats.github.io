@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Very 2026 Wolfrat Secret Santa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-pine: #1a2e25;
+            --bg-pine-deep: #14241d;
+            --paper: #f7f1e3;
+            --paper-recess: #efe7d5;
+            --paper-border: #d5c8ae;
+            --ink: #222b25;
+            --ink-muted: #58615a;
+            --holly: #942926;
+            --pine-accent: #274c3b;
+            --brass: #9e7b3b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            min-height: 100%;
+        }
+
+        body {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4.75rem 1.25rem 4.25rem;
+            overflow-x: hidden;
+            font-family: "Newsreader", Georgia, "Times New Roman", serif;
+            color: var(--ink);
+            background-color: var(--bg-pine);
+            background-image: linear-gradient(180deg, var(--bg-pine-deep) 0%, var(--bg-pine) 100%);
+        }
+
+        /* =========================================================
+           Quiet, Sparse Snow Background
+           ========================================================= */
+        .snow-scene {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .snow-layer {
+            position: absolute;
+            inset: -40px;
+            background-repeat: repeat;
+            will-change: background-position;
+        }
+
+        .snow-layer--far {
+            opacity: 0.22;
+            background-size: 320px 320px;
+            background-image:
+                radial-gradient(1.5px 1.5px at 40px 50px, #f7f1e3 80%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 180px 120px, #f7f1e3 80%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 260px 240px, #f7f1e3 80%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 110px 280px, #f7f1e3 80%, transparent 100%);
+            animation: snow-fall-far 36s linear infinite;
+        }
+
+        .snow-layer--mid {
+            opacity: 0.32;
+            background-size: 460px 460px;
+            background-image:
+                radial-gradient(2px 2px at 80px 90px, #f7f1e3 75%, transparent 100%),
+                radial-gradient(2px 2px at 290px 190px, #f7f1e3 75%, transparent 100%),
+                radial-gradient(2px 2px at 160px 360px, #f7f1e3 75%, transparent 100%),
+                radial-gradient(2px 2px at 400px 410px, #f7f1e3 75%, transparent 100%);
+            animation: snow-fall-mid 26s linear infinite;
+        }
+
+        .snow-layer--near {
+            opacity: 0.25;
+            background-size: 620px 620px;
+            background-image:
+                radial-gradient(2.5px 2.5px at 140px 160px, #fffaf0 70%, transparent 100%),
+                radial-gradient(2.5px 2.5px at 460px 320px, #fffaf0 70%, transparent 100%),
+                radial-gradient(2.5px 2.5px at 260px 520px, #fffaf0 70%, transparent 100%);
+            animation: snow-fall-near 20s linear infinite;
+        }
+
+        @keyframes snow-fall-far {
+            from { background-position: 0 0; }
+            to { background-position: 0 320px; }
+        }
+
+        @keyframes snow-fall-mid {
+            from { background-position: 0 0; }
+            to { background-position: 0 460px; }
+        }
+
+        @keyframes snow-fall-near {
+            from { background-position: 0 0; }
+            to { background-position: 0 620px; }
+        }
+
+        .flake {
+            position: absolute;
+            top: -10vh;
+            color: rgba(247, 241, 227, 0.22);
+            user-select: none;
+            animation-name: flake-drop;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+        }
+
+        .flake:nth-child(4)  { left: 8%;  font-size: 0.85rem; animation-duration: 24s; animation-delay: -3s; }
+        .flake:nth-child(5)  { left: 19%; font-size: 0.7rem;  animation-duration: 31s; animation-delay: -11s; }
+        .flake:nth-child(6)  { left: 31%; font-size: 0.9rem;  animation-duration: 22s; animation-delay: -6s; }
+        .flake:nth-child(7)  { left: 44%; font-size: 0.75rem; animation-duration: 28s; animation-delay: -15s; }
+        .flake:nth-child(8)  { left: 57%; font-size: 0.8rem;  animation-duration: 25s; animation-delay: -4s; }
+        .flake:nth-child(9)  { left: 68%; font-size: 0.65rem; animation-duration: 33s; animation-delay: -18s; }
+        .flake:nth-child(10) { left: 78%; font-size: 0.9rem;  animation-duration: 21s; animation-delay: -8s; }
+        .flake:nth-child(11) { left: 87%; font-size: 0.75rem; animation-duration: 29s; animation-delay: -2s; }
+        .flake:nth-child(12) { left: 94%; font-size: 0.8rem;  animation-duration: 26s; animation-delay: -12s; }
+
+        @keyframes flake-drop {
+            0% {
+                transform: translate3d(0, 0, 0) rotate(0deg);
+                opacity: 0;
+            }
+            12% {
+                opacity: 1;
+            }
+            50% {
+                transform: translate3d(14px, 55vh, 0) rotate(120deg);
+            }
+            88% {
+                opacity: 1;
+            }
+            100% {
+                transform: translate3d(-10px, 114vh, 0) rotate(240deg);
+                opacity: 0;
+            }
+        }
+
+        /* =========================================================
+           Paper-Cut Horizon Hills
+           ========================================================= */
+        .snow-hills {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 96px;
+            pointer-events: none;
+            z-index: 2;
+            overflow: hidden;
+        }
+
+        .snow-hills::before,
+        .snow-hills::after {
+            content: "";
+            position: absolute;
+            bottom: -62px;
+            border-radius: 50%;
+        }
+
+        .snow-hills::before {
+            left: -8%;
+            width: 66%;
+            height: 120px;
+            background: #233c31;
+        }
+
+        .snow-hills::after {
+            right: -10%;
+            width: 70%;
+            height: 128px;
+            background: #2b473a;
+        }
+
+        /* =========================================================
+           Twinkling Vintage Warm String Lights
+           ========================================================= */
+        .lights-strand {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-around;
+            padding: 0 0.75rem;
+            list-style: none;
+            pointer-events: none;
+            z-index: 20;
+            overflow: hidden;
+            height: 48px;
+        }
+
+        .lights-strand::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -2%;
+            right: -2%;
+            height: 12px;
+            border-bottom: 1.5px solid #0e1914;
+            border-radius: 0 0 50% 50%;
+        }
+
+        .lights-strand li {
+            position: relative;
+            margin-top: 11px;
+            width: 10px;
+            height: 16px;
+            border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%;
+            animation: twinkle 2.4s ease-in-out infinite alternate;
+        }
+
+        .lights-strand li::before {
+            content: "";
+            position: absolute;
+            top: -4px;
+            left: 2px;
+            width: 6px;
+            height: 5px;
+            border-radius: 1px;
+            background: #14221b;
+        }
+
+        .lights-strand li:nth-child(4n + 1) {
+            background: #f2c166;
+            box-shadow: 0 3px 14px 2px rgba(242, 193, 102, 0.8);
+            animation-delay: 0s;
+        }
+
+        .lights-strand li:nth-child(4n + 2) {
+            background: #d94c43;
+            box-shadow: 0 3px 14px 2px rgba(217, 76, 67, 0.8);
+            animation-delay: 0.6s;
+        }
+
+        .lights-strand li:nth-child(4n + 3) {
+            background: #fff0c2;
+            box-shadow: 0 3px 14px 2px rgba(255, 240, 194, 0.85);
+            animation-delay: 1.2s;
+        }
+
+        .lights-strand li:nth-child(4n + 4) {
+            background: #5cb87a;
+            box-shadow: 0 3px 14px 2px rgba(92, 184, 122, 0.75);
+            animation-delay: 1.8s;
+        }
+
+        @keyframes twinkle {
+            0% {
+                opacity: 0.35;
+                filter: brightness(0.75);
+            }
+            100% {
+                opacity: 1;
+                filter: brightness(1.3);
+            }
+        }
+
+        /* =========================================================
+           Letterpress Holiday Card
+           ========================================================= */
+        .card {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 520px;
+            border-radius: 4px;
+            overflow: hidden;
+            text-align: center;
+            background-color: var(--paper);
+            /* Subtle tactile paper grain */
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow:
+                0 18px 42px rgba(8, 16, 12, 0.45),
+                0 2px 6px rgba(8, 16, 12, 0.25);
+        }
+
+        .candy-stripe {
+            height: 7px;
+            background: repeating-linear-gradient(
+                -45deg,
+                var(--holly) 0 10px,
+                var(--paper) 10px 18px,
+                var(--pine-accent) 18px 28px,
+                var(--paper) 28px 36px
+            );
+            opacity: 0.9;
+        }
+
+        .card-body {
+            position: relative;
+            margin: 14px;
+            padding: 2.1rem 1.75rem 2.25rem;
+            border: 1px solid var(--paper-border);
+        }
+
+        .card-body::before {
+            content: "";
+            position: absolute;
+            inset: 4px;
+            border: 1px solid rgba(158, 123, 59, 0.25);
+            pointer-events: none;
+        }
+
+        .emblem {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .year-badge {
+            display: inline-block;
+            margin-bottom: 0.9rem;
+            padding: 0.25rem 0.6rem;
+            font-family: "IBM Plex Mono", "Courier New", monospace;
+            font-size: 0.72rem;
+            font-weight: 500;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--brass);
+            border-top: 1px solid rgba(158, 123, 59, 0.4);
+            border-bottom: 1px solid rgba(158, 123, 59, 0.4);
+        }
+
+        h1 {
+            font-family: "Newsreader", Georgia, serif;
+            font-size: clamp(1.85rem, 5vw, 2.45rem);
+            line-height: 1.12;
+            font-weight: 600;
+            letter-spacing: -0.015em;
+            color: var(--ink);
+            margin-bottom: 1.1rem;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.85rem;
+            margin: 0 auto 1.35rem;
+            max-width: 210px;
+            color: var(--brass);
+            font-size: 0.8rem;
+            letter-spacing: 0.15em;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--paper-border);
+        }
+
+        .greeting {
+            font-size: 1.25rem;
+            line-height: 1.45;
+            color: var(--ink);
+            margin-bottom: 0.3rem;
+        }
+
+        .buyer-name {
+            color: var(--holly);
+            font-weight: 600;
+            font-style: italic;
+        }
+
+        .prompt {
+            font-size: 1.02rem;
+            color: var(--ink-muted);
+            margin-bottom: 1.35rem;
+        }
+
+        .recipient-box {
+            position: relative;
+            margin: 0 auto 1.65rem;
+            padding: 1.4rem 1.5rem 1.5rem;
+            border-radius: 2px;
+            background-color: var(--paper-recess);
+            border: 1px solid var(--paper-border);
+            box-shadow:
+                inset 0 0 0 4px var(--paper),
+                inset 0 0 0 5px rgba(148, 41, 38, 0.28);
+            overflow: hidden;
+        }
+
+        .recipient-box::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 65%;
+            height: 100%;
+            background: linear-gradient(
+                105deg,
+                transparent 0%,
+                rgba(201, 158, 76, 0.16) 35%,
+                rgba(255, 253, 247, 0.72) 50%,
+                rgba(201, 158, 76, 0.16) 65%,
+                transparent 100%
+            );
+            animation: gift-shimmer 5s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes gift-shimmer {
+            0%, 62% { left: -120%; }
+            100% { left: 160%; }
+        }
+
+        .recipient-label {
+            display: block;
+            font-family: "IBM Plex Mono", "Courier New", monospace;
+            font-size: 0.7rem;
+            font-weight: 500;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--ink-muted);
+            margin-bottom: 0.45rem;
+        }
+
+        .recipient-name {
+            font-family: "Newsreader", Georgia, serif;
+            font-size: clamp(2.1rem, 6vw, 2.9rem);
+            line-height: 1.1;
+            font-weight: 700;
+            color: var(--holly);
+            word-break: break-word;
+        }
+
+        .footer-note {
+            font-size: 0.95rem;
+            font-style: italic;
+            color: var(--ink-muted);
+            line-height: 1.55;
+        }
+
+        .date {
+            font-size: 0.95rem;
+            font-style: italic;
+            color: var(--ink-muted);
+            line-height: 1.55;
+        }
+
+        .footer-note strong {
+            font-style: normal;
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 4rem 0.85rem 3.5rem;
+            }
+
+            .card-body {
+                margin: 10px;
+                padding: 1.7rem 1.15rem 1.85rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .snow-layer,
+            .flake,
+            .lights-strand li,
+            .recipient-box::after {
+                animation: none;
+            }
+
+            .flake {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="snow-scene" aria-hidden="true">
+        <div class="snow-layer snow-layer--far"></div>
+        <div class="snow-layer snow-layer--mid"></div>
+        <div class="snow-layer snow-layer--near"></div>
+        <span class="flake">❄</span>
+        <span class="flake">❅</span>
+        <span class="flake">❆</span>
+        <span class="flake">❄</span>
+        <span class="flake">❅</span>
+        <span class="flake">❆</span>
+        <span class="flake">❄</span>
+        <span class="flake">❅</span>
+        <span class="flake">❆</span>
+    </div>
+
+    <div class="snow-hills" aria-hidden="true"></div>
+
+    <ul class="lights-strand" aria-hidden="true">
+        <li></li><li></li><li></li><li></li><li></li><li></li>
+        <li></li><li></li><li></li><li></li><li></li><li></li>
+        <li></li><li></li><li></li><li></li>
+    </ul>
+
+    <main class="card">
+        <div class="candy-stripe" aria-hidden="true"></div>
+        <div class="card-body">
+
+            <div class="year-badge">★  2026 ★</div>
+            <h1>A Very 2026 Wolfrat Secret Santa</h1>
+
+            <p class="date">Sunday, December 20th, 7PM Eastern</p>
+
+            <div class="divider" aria-hidden="true">✦</div>
+
+	    <p class="greeting">Hello <span class="buyer-name">{buyer}</span>!</p>
+            <p class="prompt">This holiday season, you will buy a gift for:</p>
+
+            <section class="recipient-box" aria-label="Secret Santa recipient">
+                <span class="recipient-label">Your Secret Santa Match</span>
+		<h2 id="recipient" class="recipient-name">{recipient}</h2>
+            </section>
+
+            <p class="footer-note">
+                <strong>TELL NO ONE!</strong><br>
+                Reach out to jeff if you need any help. In general, we either schedule the delivery for the event time, or we just send the code / do the purchase at that moment.
+            </p>
+        </div>
+        <div class="candy-stripe" aria-hidden="true"></div>
+    </main>
+</body>
+</html>

@@ -22,12 +22,577 @@ NEW_TEMPLATE = """<!DOCTYPE html>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>A Very 2026 Wolfrat Secret Santa</title>
+    <style>
+        :root {
+            --sky-top: #061322;
+            --sky-mid: #0c2638;
+            --sky-bottom: #123b3b;
+            --cranberry: #a81c22;
+            --cranberry-deep: #7a1016;
+            --pine: #14452f;
+            --pine-dark: #0c2c23;
+            --gold: #f5cc6a;
+            --gold-bright: #ffe699;
+            --gold-deep: #c9952b;
+            --cream: #fff9ec;
+            --snow: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            min-height: 100%;
+        }
+
+        body {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4.5rem 1.25rem 4rem;
+            overflow-x: hidden;
+            font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+            color: var(--cream);
+            background:
+                radial-gradient(circle at 50% 18%, rgba(245, 204, 106, 0.16), transparent 45%),
+                radial-gradient(circle at 20% 80%, rgba(168, 28, 34, 0.18), transparent 45%),
+                radial-gradient(circle at 80% 75%, rgba(20, 69, 47, 0.25), transparent 45%),
+                linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 52%, var(--sky-bottom) 100%);
+        }
+
+        /* =========================================================
+           Pure CSS Multi-Layer Falling Snow Background
+           ========================================================= */
+        .snow-scene {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .snow-layer {
+            position: absolute;
+            inset: -60px;
+            background-repeat: repeat;
+            will-change: background-position, transform;
+        }
+
+        .snow-layer--far {
+            opacity: 0.45;
+            background-size: 260px 260px;
+            background-image:
+                radial-gradient(1.5px 1.5px at 24px 36px, #fff 80%, transparent 100%),
+                radial-gradient(2px 2px at 88px 110px, #e3f4ff 80%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 142px 48px, #fff 80%, transparent 100%),
+                radial-gradient(2px 2px at 205px 150px, #fff 80%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 56px 204px, #dff2ff 80%, transparent 100%),
+                radial-gradient(2px 2px at 176px 228px, #fff 80%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 238px 82px, #fff 80%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 120px 175px, #fff 80%, transparent 100%);
+            animation:
+                snow-fall-far 24s linear infinite,
+                snow-sway-a 11s ease-in-out infinite;
+        }
+
+        .snow-layer--mid {
+            opacity: 0.72;
+            background-size: 380px 380px;
+            background-image:
+                radial-gradient(3px 3px at 42px 62px, #fff 70%, rgba(255, 255, 255, 0) 100%),
+                radial-gradient(2.5px 2.5px at 146px 138px, #eaf7ff 70%, rgba(255, 255, 255, 0) 100%),
+                radial-gradient(3.5px 3.5px at 252px 72px, #fff 65%, rgba(255, 255, 255, 0) 100%),
+                radial-gradient(2.5px 2.5px at 328px 214px, #fff 70%, rgba(255, 255, 255, 0) 100%),
+                radial-gradient(3px 3px at 94px 286px, #e3f4ff 70%, rgba(255, 255, 255, 0) 100%),
+                radial-gradient(3.5px 3.5px at 218px 318px, #fff 65%, rgba(255, 255, 255, 0) 100%),
+                radial-gradient(2.5px 2.5px at 346px 344px, #fff 70%, rgba(255, 255, 255, 0) 100%),
+                radial-gradient(3px 3px at 182px 212px, #fff 68%, rgba(255, 255, 255, 0) 100%);
+            animation:
+                snow-fall-mid 15s linear infinite,
+                snow-sway-b 8s ease-in-out infinite;
+        }
+
+        .snow-layer--near {
+            opacity: 0.92;
+            background-size: 520px 520px;
+            background-image:
+                radial-gradient(4.5px 4.5px at 70px 90px, #fff 55%, rgba(255, 255, 255, 0) 100%),
+                radial-gradient(5px 5px at 240px 180px, #fff 50%, rgba(255, 255, 255, 0) 100%),
+                radial-gradient(4px 4px at 410px 110px, #eef8ff 55%, rgba(255, 255, 255, 0) 100%),
+                radial-gradient(5.5px 5.5px at 150px 360px, #fff 50%, rgba(255, 255, 255, 0) 100%),
+                radial-gradient(4.5px 4.5px at 340px 420px, #fff 55%, rgba(255, 255, 255, 0) 100%),
+                radial-gradient(4px 4px at 475px 290px, #eef8ff 55%, rgba(255, 255, 255, 0) 100%);
+            animation:
+                snow-fall-near 10s linear infinite,
+                snow-sway-a 6s ease-in-out infinite;
+        }
+
+        @keyframes snow-fall-far {
+            from { background-position: 0 0; }
+            to { background-position: 0 260px; }
+        }
+
+        @keyframes snow-fall-mid {
+            from { background-position: 0 0; }
+            to { background-position: 0 380px; }
+        }
+
+        @keyframes snow-fall-near {
+            from { background-position: 0 0; }
+            to { background-position: 0 520px; }
+        }
+
+        @keyframes snow-sway-a {
+            0%, 100% { transform: translateX(-22px); }
+            50% { transform: translateX(22px); }
+        }
+
+        @keyframes snow-sway-b {
+            0%, 100% { transform: translateX(26px); }
+            50% { transform: translateX(-26px); }
+        }
+
+        /* Individual drifting crystalline snowflakes */
+        .flake {
+            position: absolute;
+            top: -12vh;
+            color: rgba(255, 255, 255, 0.78);
+            text-shadow: 0 0 8px rgba(210, 240, 255, 0.65);
+            user-select: none;
+            animation-name: flake-drop;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+        }
+
+        .flake:nth-child(4)  { left: 6%;  font-size: 1.25rem; animation-duration: 13s; animation-delay: -2s; }
+        .flake:nth-child(5)  { left: 16%; font-size: 0.95rem; animation-duration: 17s; animation-delay: -9s; }
+        .flake:nth-child(6)  { left: 27%; font-size: 1.45rem; animation-duration: 11s; animation-delay: -5s; }
+        .flake:nth-child(7)  { left: 39%; font-size: 1.05rem; animation-duration: 15s; animation-delay: -12s; }
+        .flake:nth-child(8)  { left: 52%; font-size: 1.35rem; animation-duration: 12s; animation-delay: -3s; }
+        .flake:nth-child(9)  { left: 64%; font-size: 0.9rem;  animation-duration: 18s; animation-delay: -14s; }
+        .flake:nth-child(10) { left: 74%; font-size: 1.5rem;  animation-duration: 10.5s; animation-delay: -7s; }
+        .flake:nth-child(11) { left: 84%; font-size: 1.1rem;  animation-duration: 16s; animation-delay: -1s; }
+        .flake:nth-child(12) { left: 93%; font-size: 1.3rem;  animation-duration: 14s; animation-delay: -10s; }
+
+        @keyframes flake-drop {
+            0% {
+                transform: translate3d(0, 0, 0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.85;
+            }
+            50% {
+                transform: translate3d(26px, 58vh, 0) rotate(180deg);
+            }
+            90% {
+                opacity: 0.85;
+            }
+            100% {
+                transform: translate3d(-16px, 118vh, 0) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* =========================================================
+           Snowy Hills & Evergreen Horizon
+           ========================================================= */
+        .snow-hills {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 110px;
+            pointer-events: none;
+            z-index: 2;
+            overflow: hidden;
+        }
+
+        .snow-hills::before,
+        .snow-hills::after {
+            content: "";
+            position: absolute;
+            bottom: -55px;
+            border-radius: 50%;
+        }
+
+        .snow-hills::before {
+            left: -10%;
+            width: 68%;
+            height: 125px;
+            background: linear-gradient(180deg, rgba(236, 247, 255, 0.92), rgba(196, 224, 240, 0.95));
+            box-shadow: 0 -6px 24px rgba(180, 225, 255, 0.28);
+        }
+
+        .snow-hills::after {
+            right: -12%;
+            width: 72%;
+            height: 135px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(214, 235, 248, 0.98));
+            box-shadow: 0 -6px 24px rgba(200, 235, 255, 0.35);
+        }
+
+        /* =========================================================
+           Twinkling Christmas String Lights
+           ========================================================= */
+        .lights-strand {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-around;
+            padding: 0 0.5rem;
+            list-style: none;
+            pointer-events: none;
+            z-index: 20;
+            overflow: hidden;
+            height: 52px;
+        }
+
+        .lights-strand::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -2%;
+            right: -2%;
+            height: 14px;
+            border-bottom: 2px solid rgba(28, 62, 46, 0.95);
+            border-radius: 0 0 50% 50%;
+        }
+
+        .lights-strand li {
+            position: relative;
+            margin-top: 12px;
+            width: 12px;
+            height: 20px;
+            border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%;
+            animation: twinkle 2.4s ease-in-out infinite alternate;
+        }
+
+        .lights-strand li::before {
+            content: "";
+            position: absolute;
+            top: -5px;
+            left: 2px;
+            width: 8px;
+            height: 6px;
+            border-radius: 2px;
+            background: #234232;
+        }
+
+        .lights-strand li:nth-child(4n + 1) {
+            background: #ff4d4f;
+            box-shadow: 0 4px 16px 3px rgba(255, 77, 79, 0.85);
+            animation-delay: 0s;
+        }
+
+        .lights-strand li:nth-child(4n + 2) {
+            background: #ffd659;
+            box-shadow: 0 4px 16px 3px rgba(255, 214, 89, 0.85);
+            animation-delay: 0.6s;
+        }
+
+        .lights-strand li:nth-child(4n + 3) {
+            background: #3be07b;
+            box-shadow: 0 4px 16px 3px rgba(59, 224, 123, 0.8);
+            animation-delay: 1.2s;
+        }
+
+        .lights-strand li:nth-child(4n + 4) {
+            background: #58c7ff;
+            box-shadow: 0 4px 16px 3px rgba(88, 199, 255, 0.85);
+            animation-delay: 1.8s;
+        }
+
+        @keyframes twinkle {
+            0% {
+                opacity: 0.45;
+                filter: brightness(0.8);
+            }
+            100% {
+                opacity: 1;
+                filter: brightness(1.25);
+            }
+        }
+
+        /* =========================================================
+           Festive Holiday Card
+           ========================================================= */
+        .card {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 560px;
+            border-radius: 24px;
+            overflow: hidden;
+            text-align: center;
+            background:
+                radial-gradient(circle at 50% 0%, rgba(245, 204, 106, 0.16), transparent 60%),
+                linear-gradient(165deg, rgba(16, 48, 39, 0.92) 0%, rgba(11, 31, 34, 0.94) 55%, rgba(56, 13, 21, 0.92) 100%);
+            border: 2px solid rgba(245, 204, 106, 0.58);
+            box-shadow:
+                0 24px 60px rgba(0, 0, 0, 0.55),
+                0 0 40px rgba(245, 204, 106, 0.14),
+                inset 0 0 0 6px rgba(245, 204, 106, 0.1);
+            backdrop-filter: blur(8px);
+        }
+
+        .candy-stripe {
+            height: 11px;
+            background: repeating-linear-gradient(
+                -45deg,
+                #c62828 0 12px,
+                #fff8eb 12px 24px,
+                #1b6b3a 24px 36px,
+                #fff8eb 36px 48px
+            );
+        }
+
+        .card-body {
+            padding: 2.25rem 2rem 2.35rem;
+        }
+
+        .emblem {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.85rem;
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4));
+        }
+
+        .year-badge {
+            display: inline-block;
+            margin-bottom: 1rem;
+            padding: 0.35rem 1.05rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--gold-bright);
+            background: rgba(168, 28, 34, 0.55);
+            border: 1px solid rgba(245, 204, 106, 0.55);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+        }
+
+        h1 {
+            font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+            font-size: clamp(1.85rem, 5vw, 2.55rem);
+            line-height: 1.18;
+            font-weight: 700;
+            color: var(--gold-bright);
+            text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+            margin-bottom: 1.2rem;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            margin: 0 auto 1.35rem;
+            max-width: 260px;
+            color: var(--gold);
+            font-size: 0.95rem;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(245, 204, 106, 0.75), transparent);
+        }
+
+        .greeting {
+            font-size: 1.2rem;
+            line-height: 1.5;
+            color: var(--cream);
+            margin-bottom: 0.45rem;
+        }
+
+        .buyer-name {
+            color: var(--gold-bright);
+            font-weight: 700;
+        }
+
+        .prompt {
+            font-size: 1rem;
+            letter-spacing: 0.04em;
+            color: rgba(255, 249, 236, 0.86);
+            margin-bottom: 1.25rem;
+        }
+
+        .recipient-box {
+            position: relative;
+            margin: 0 auto 1.55rem;
+            padding: 1.35rem 1.5rem;
+            border-radius: 16px;
+            background:
+                linear-gradient(135deg, var(--cranberry) 0%, var(--cranberry-deep) 100%);
+            border: 2px solid var(--gold);
+            box-shadow:
+                0 12px 28px rgba(0, 0, 0, 0.38),
+                0 0 24px rgba(245, 204, 106, 0.22),
+                inset 0 1px 0 rgba(255, 255, 255, 0.28);
+            overflow: hidden;
+        }
+
+        .recipient-box::before {
+            content: "";
+            position: absolute;
+            inset: 5px;
+            border-radius: 11px;
+            border: 1px dashed rgba(255, 230, 153, 0.55);
+            pointer-events: none;
+        }
+
+        .recipient-box::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 70%;
+            height: 100%;
+            background: linear-gradient(
+                105deg,
+                transparent 0%,
+                rgba(255, 244, 210, 0.24) 50%,
+                transparent 100%
+            );
+            animation: gift-shimmer 4.5s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes gift-shimmer {
+            0%, 60% { left: -120%; }
+            100% { left: 160%; }
+        }
+
+        .recipient-label {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--gold-bright);
+            margin-bottom: 0.35rem;
+        }
+
+        .recipient-name {
+            position: relative;
+            font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+            font-size: clamp(2rem, 6vw, 2.85rem);
+            line-height: 1.15;
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
+            word-break: break-word;
+        }
+
+        .footer-note {
+            font-size: 0.92rem;
+            color: rgba(255, 249, 236, 0.78);
+            line-height: 1.5;
+        }
+
+        .footer-note strong {
+            color: var(--gold-bright);
+            font-weight: 600;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 4rem 0.9rem 3.5rem;
+            }
+
+            .card-body {
+                padding: 1.85rem 1.25rem 2rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .snow-layer,
+            .flake,
+            .lights-strand li,
+            .recipient-box::after {
+                animation: none;
+            }
+
+            .flake {
+                display: none;
+            }
+        }
+    </style>
 </head>
 <body>
-    <h1>A very 2026 wolfrat secret santa</h1>
-    <p>Hello {buyer}!</p>
-    <p>You will buy for:</p>
-    <h2 id="recipient">{recipient}</h2>
+    <div class="snow-scene" aria-hidden="true">
+        <div class="snow-layer snow-layer--far"></div>
+        <div class="snow-layer snow-layer--mid"></div>
+        <div class="snow-layer snow-layer--near"></div>
+        <span class="flake">❄</span>
+        <span class="flake">❅</span>
+        <span class="flake">❆</span>
+        <span class="flake">❄</span>
+        <span class="flake">❅</span>
+        <span class="flake">❆</span>
+        <span class="flake">❄</span>
+        <span class="flake">❅</span>
+        <span class="flake">❆</span>
+    </div>
+
+    <div class="snow-hills" aria-hidden="true"></div>
+
+    <ul class="lights-strand" aria-hidden="true">
+        <li></li><li></li><li></li><li></li><li></li><li></li>
+        <li></li><li></li><li></li><li></li><li></li><li></li>
+        <li></li><li></li><li></li><li></li>
+    </ul>
+
+    <main class="card">
+        <div class="candy-stripe" aria-hidden="true"></div>
+        <div class="card-body">
+            <div class="emblem" aria-hidden="true">
+                <svg width="74" height="54" viewBox="0 0 74 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Holly leaves -->
+                    <path d="M36 30C26 20 12 20 5 29C12 31 15 36 13 42C22 41 29 38 36 30Z" fill="#1e7b45" stroke="#8de0a8" stroke-width="1.2"/>
+                    <path d="M38 30C48 20 62 20 69 29C62 31 59 36 61 42C52 41 45 38 38 30Z" fill="#1b6b3a" stroke="#8de0a8" stroke-width="1.2"/>
+                    <!-- Golden star -->
+                    <path d="M37 4L40.4 13.5L50.5 14L42.5 20.1L45.3 29.8L37 24.1L28.7 29.8L31.5 20.1L23.5 14L33.6 13.5L37 4Z" fill="#ffd659" stroke="#fff3c4" stroke-width="1.2"/>
+                    <!-- Holly berries -->
+                    <circle cx="37" cy="34" r="4.6" fill="#d92626" stroke="#ff9a9a" stroke-width="1"/>
+                    <circle cx="31.5" cy="39" r="4.2" fill="#b81818" stroke="#ff9a9a" stroke-width="1"/>
+                    <circle cx="42.5" cy="39" r="4.2" fill="#c91e1e" stroke="#ff9a9a" stroke-width="1"/>
+                </svg>
+            </div>
+
+            <div class="year-badge">★ Holiday Edition · 2026 ★</div>
+            <h1>A Very 2026 Wolfrat Secret Santa</h1>
+
+            <div class="divider" aria-hidden="true">✦ ❄ ✦</div>
+
+            <p class="greeting">Hello <span class="buyer-name">{buyer}</span>!</p>
+            <p class="prompt">This holiday season, you will buy a gift for:</p>
+
+            <section class="recipient-box" aria-label="Secret Santa recipient">
+                <span class="recipient-label">🎁 Your Secret Santa Match 🎁</span>
+                <h2 id="recipient" class="recipient-name">{recipient}</h2>
+            </section>
+
+            <p class="footer-note">
+                <strong>Shhh... keep it a secret!</strong><br>
+                Wishing you a warm, cozy, and wonderfully festive holiday season.
+            </p>
+        </div>
+        <div class="candy-stripe" aria-hidden="true"></div>
+    </main>
 </body>
 </html>
 """
