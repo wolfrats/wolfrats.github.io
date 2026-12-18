@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>North Pole Direct — Chat with Santa</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Mountains of Christmas, Fredoka, and Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cranberry: {
+              600: '#b91c1c',
+              700: '#991b1b',
+              800: '#7f1d1d',
+            },
+            pine: {
+              600: '#166534',
+              700: '#14532d',
+              800: '#0f3d21',
+            },
+            snowcream: '#fffdf7',
+            warmcream: '#fdf6e7',
+            goldstar: '#f59e0b',
+          },
+          fontFamily: {
+            christmas: ['"Mountains of Christmas"', 'cursive'],
+            display: ['"Fredoka"', 'sans-serif'],
+            body: ['"Nunito"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Base typography & smooth scrolling */
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: radial-gradient(circle at top, #14532d 0%, #0b2e19 55%, #071f11 100%);
+      overflow: hidden;
+    }
+
+    /* Subtle Candy-Cane Stripe Trim */
+    .candy-cane-trim {
+      height: 6px;
+      background: repeating-linear-gradient(
+        -45deg,
+        #dc2626,
+        #dc2626 10px,
+        #ffffff 10px,
+        #ffffff 20px,
+        #16a34a 20px,
+        #16a34a 26px,
+        #ffffff 26px,
+        #ffffff 36px
+      );
+    }
+
+    /* Glowing Christmas String Lights */
+    .light-bulb {
+      width: 10px;
+      height: 14px;
+      border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+      position: relative;
+      animation: twinkle 2.4s infinite ease-in-out;
+    }
+    .light-bulb::before {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: 2px;
+      width: 6px;
+      height: 4px;
+      background: #1f2937;
+      border-radius: 2px 2px 0 0;
+    }
+    .bulb-red { background: #ff4d4d; box-shadow: 0 0 10px #ff4d4d, 0 0 18px #ff4d4d; animation-delay: 0s; }
+    .bulb-gold { background: #fbbf24; box-shadow: 0 0 10px #fbbf24, 0 0 18px #fbbf24; animation-delay: 0.6s; }
+    .bulb-green { background: #4ade80; box-shadow: 0 0 10px #4ade80, 0 0 18px #4ade80; animation-delay: 1.2s; }
+    .bulb-blue { background: #60a5fa; box-shadow: 0 0 10px #60a5fa, 0 0 18px #60a5fa; animation-delay: 1.8s; }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.92); }
+    }
+
+    /* Falling Snowflakes Layer */
+    #snow-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+    .snowflake {
+      position: absolute;
+      top: -20px;
+      color: rgba(255, 255, 255, 0.8);
+      user-select: none;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      0% {
+        transform: translateY(-10vh) translateX(0) rotate(0deg);
+        opacity: 0;
+      }
+      10% { opacity: 0.85; }
+      90% { opacity: 0.85; }
+      100% {
+        transform: translateY(105vh) translateX(25px) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* Chat Bubble Entrance Animation */
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(10px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .msg-animate {
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Typing Indicator Dots */
+    .typing-dot {
+      animation: bounceDot 1.2s infinite ease-in-out;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+      40% { transform: translateY(-5px); opacity: 1; }
+    }
+
+    /* Custom Scrollbar for Chat Area */
+    .chat-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .chat-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .chat-scroll::-webkit-scrollbar-thumb {
+      background: rgba(185, 28, 28, 0.22);
+      border-radius: 9999px;
+    }
+    .chat-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(185, 28, 28, 0.4);
+    }
+
+    /* Hide scrollbar for horizontal quick chips */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="h-[100dvh] w-full flex items-center justify-center sm:p-4 text-slate-800">
+
+  <!-- Gentle Falling Snowflakes Overlay -->
+  <div id="snow-container" aria-hidden="true"></div>
+
+  <!-- Main App Shell (Mobile-First Full Height, Centered Card on Desktop) -->
+  <div class="relative z-10 w-full max-w-2xl h-full sm:h-[94dvh] bg-snowcream sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden border-0 sm:border-4 border-amber-300/60">
+
+    <!-- Top Festive String Lights Strip -->
+    <div class="bg-pine-800 px-3 pt-1.5 pb-2 flex items-center justify-around relative overflow-hidden shrink-0 border-b border-pine-700/80" aria-hidden="true">
+      <div class="absolute top-1 left-0 right-0 h-0.5 bg-slate-900/60"></div>
+      <span class="light-bulb bulb-red"></span>
+      <span class="light-bulb bulb-gold"></span>
+      <span class="light-bulb bulb-green"></span>
+      <span class="light-bulb bulb-blue"></span>
+      <span class="light-bulb bulb-red"></span>
+      <span class="light-bulb bulb-gold"></span>
+      <span class="light-bulb bulb-green"></span>
+      <span class="light-bulb bulb-blue"></span>
+      <span class="light-bulb bulb-red hidden sm:inline-block"></span>
+      <span class="light-bulb bulb-gold hidden sm:inline-block"></span>
+      <span class="light-bulb bulb-green hidden sm:inline-block"></span>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-cranberry-800 via-cranberry-700 to-cranberry-600 text-white px-4 py-3 shrink-0 shadow-md">
+      <div class="flex items-center justify-between gap-3">
+        <!-- Left: Santa Avatar + Title & Live Status -->
+        <div class="flex items-center gap-3 min-w-0">
+          <!-- Illustrated SVG Santa Avatar -->
+          <div class="relative shrink-0">
+            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-amber-100 border-2 border-amber-300 shadow-inner flex items-center justify-center overflow-hidden">
+              <svg viewBox="0 0 64 64" class="w-12 h-12 sm:w-14 sm:h-14" role="img" aria-label="Santa Claus Avatar">
+                <!-- Hat -->
+                <path d="M12 24 C16 6, 48 6, 52 24 Z" fill="#dc2626" />
+                <circle cx="52" cy="14" r="5" fill="#ffffff" />
+                <!-- Hat Trim -->
+                <rect x="10" y="20" width="44" height="8" rx="4" fill="#ffffff" />
+                <!-- Face -->
+                <circle cx="32" cy="36" r="16" fill="#fed7aa" />
+                <!-- Rosy Cheeks -->
+                <circle cx="22" cy="39" r="3.5" fill="#fca5a5" opacity="0.85" />
+                <circle cx="42" cy="39" r="3.5" fill="#fca5a5" opacity="0.85" />
+                <!-- Eyes -->
+                <circle cx="26" cy="33" r="2.2" fill="#1e293b" />
+                <circle cx="38" cy="33" r="2.2" fill="#1e293b" />
+                <circle cx="26.7" cy="32.3" r="0.7" fill="#ffffff" />
+                <circle cx="38.7" cy="32.3" r="0.7" fill="#ffffff" />
+                <!-- Beard -->
+                <path d="M15 39 C15 56, 49 56, 49 39 C44 43, 38 41, 32 41 C26 41, 20 43, 15 39 Z" fill="#ffffff" />
+                <!-- Mustache -->
+                <path d="M21 41 C25 37, 30 39, 32 41 C34 39, 39 37, 43 41 C40 44, 35 44, 32 42 C29 44, 24 44, 21 41 Z" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.6" />
+                <!-- Nose -->
+                <circle cx="32" cy="37" r="3" fill="#f87171" />
+              </svg>
+            </div>
+            <!-- Glowing Green Online Dot -->
+            <span class="absolute bottom-0 right-0 flex h-3.5 w-3.5">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-400 border-2 border-cranberry-700"></span>
+            </span>
+          </div>
+
+          <div class="min-w-0">
+            <h1 class="font-christmas text-2xl sm:text-3xl leading-none tracking-wide text-amber-100 drop-shadow truncate">
+              North Pole Direct
+            </h1>
+            <p class="text-xs sm:text-sm text-emerald-200 font-semibold flex items-center gap-1.5 mt-0.5 truncate">
+              <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+              <span class="truncate">Live from the North Pole Workshop</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Right: Prominent Menu / Settings Button -->
+        <button
+          id="open-settings-btn"
+          type="button"
+          class="shrink-0 flex items-center gap-1.5 bg-white/15 hover:bg-white/25 active:scale-95 text-white border border-amber-300/50 rounded-xl px-3 py-2 transition shadow-sm font-display text-sm"
+          aria-label="Open Menu and Settings"
+        >
+          <svg class="w-5 h-5 text-amber-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <span class="hidden sm:inline">Menu</span>
+          <!-- Status dot if API key is missing -->
+          <span id="menu-key-alert-dot" class="hidden w-2.5 h-2.5 rounded-full bg-amber-300 animate-pulse" title="API Key Needed"></span>
+        </button>
+      </div>
+
+      <!-- Playful Nice List Meter -->
+      <div class="mt-2.5 bg-cranberry-800/70 rounded-xl px-3 py-1.5 border border-amber-300/25 flex items-center gap-2.5">
+        <span class="text-xs font-display text-amber-200 whitespace-nowrap flex items-center gap-1">
+          ⭐ Nice List
+        </span>
+        <div class="flex-1 h-2.5 bg-black/30 rounded-full overflow-hidden p-0.5">
+          <div
+            id="nice-meter-bar"
+            class="h-full rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-400 transition-all duration-500 ease-out"
+            style="width: 82%;"
+          ></div>
+        </div>
+        <span id="nice-meter-label" class="text-xs font-extrabold text-amber-100 w-10 text-right tabular-nums">82%</span>
+        <!-- Subtle Parent Nudge Controls -->
+        <div class="flex items-center gap-1 ml-0.5">
+          <button
+            id="nice-down-btn"
+            type="button"
+            title="Nudge Nice List down"
+            class="w-6 h-6 rounded-lg bg-white/10 hover:bg-white/20 text-xs flex items-center justify-center transition active:scale-90"
+            aria-label="Decrease Nice List Meter"
+          >−</button>
+          <button
+            id="nice-up-btn"
+            type="button"
+            title="Nudge Nice List up"
+            class="w-6 h-6 rounded-lg bg-white/10 hover:bg-white/20 text-xs flex items-center justify-center transition active:scale-90"
+            aria-label="Increase Nice List Meter"
+          >+</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Candy Cane Trim Divider -->
+    <div class="candy-cane-trim shrink-0" aria-hidden="true"></div>
+
+    <!-- Missing API Key Banner (Shown if user tries to chat without a key or on first visit) -->
+    <div
+      id="api-key-banner"
+      class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2.5 flex items-center justify-between gap-3 shrink-0"
+    >
+      <div class="flex items-center gap-2 text-xs sm:text-sm text-amber-900 font-semibold">
+        <span class="text-base">🔑</span>
+        <span>Add your Gemini API key in the Menu to connect live with Santa!</span>
+      </div>
+      <button
+        id="banner-open-settings-btn"
+        type="button"
+        class="shrink-0 bg-cranberry-600 hover:bg-cranberry-700 text-white text-xs font-display px-3 py-1.5 rounded-lg shadow-sm transition active:scale-95"
+      >
+        Set API Key
+      </button>
+    </div>
+
+    <!-- Chat Messages Area -->
+    <main
+      id="chat-messages"
+      class="flex-1 overflow-y-auto chat-scroll p-4 space-y-4 bg-gradient-to-b from-snowcream to-warmcream/70"
+      aria-live="polite"
+    >
+      <!-- Messages are rendered dynamically here -->
+    </main>
+
+    <!-- Festive Typing Indicator -->
+    <div id="typing-indicator" class="hidden px-4 py-2 bg-warmcream/70 shrink-0">
+      <div class="inline-flex items-center gap-2 bg-white border border-amber-200/80 rounded-2xl rounded-bl-sm px-3.5 py-2 shadow-sm">
+        <span class="text-sm">🎅✨</span>
+        <span class="text-xs sm:text-sm font-bold text-cranberry-700">Santa is checking his list</span>
+        <span class="flex items-center gap-1 ml-0.5">
+          <span class="typing-dot w-1.5 h-1.5 rounded-full bg-cranberry-600"></span>
+          <span class="typing-dot w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+          <span class="typing-dot w-1.5 h-1.5 rounded-full bg-pine-600"></span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Parent Quick-Tap Prompt Chips -->
+    <section class="bg-white/90 border-t border-amber-200/70 px-3 pt-2 pb-1.5 shrink-0">
+      <div class="flex items-center justify-between mb-1.5">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-pine-700/80 flex items-center gap-1">
+          🎄 Quick Parent Prompts
+        </span>
+        <button
+          id="toggle-chips-btn"
+          type="button"
+          class="text-[11px] font-bold text-slate-400 hover:text-cranberry-600 transition"
+        >
+          Hide
+        </button>
+      </div>
+      <div id="quick-chips-row" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button type="button" data-nudge="-8" data-prompt="Santa, my child is refusing to clean up their toys right now. Can you talk to them?" class="quick-chip shrink-0 text-xs font-bold bg-red-50 hover:bg-red-100 text-cranberry-700 border border-red-200 rounded-full px-3 py-1.5 transition active:scale-95">
+          🧸 Won't clean up toys
+        </button>
+        <button type="button" data-nudge="-8" data-prompt="Santa, it is bedtime and my child is refusing to go to bed. Please help!" class="quick-chip shrink-0 text-xs font-bold bg-red-50 hover:bg-red-100 text-cranberry-700 border border-red-200 rounded-full px-3 py-1.5 transition active:scale-95">
+          🌙 Refusing bedtime
+        </button>
+        <button type="button" data-nudge="-6" data-prompt="Santa, my child won't eat their dinner and is being picky at the table." class="quick-chip shrink-0 text-xs font-bold bg-red-50 hover:bg-red-100 text-cranberry-700 border border-red-200 rounded-full px-3 py-1.5 transition active:scale-95">
+          🥦 Won't eat dinner
+        </button>
+        <button type="button" data-nudge="-10" data-prompt="Santa, my child was just being unkind and not using nice words. Can you remind them about kindness?" class="quick-chip shrink-0 text-xs font-bold bg-red-50 hover:bg-red-100 text-cranberry-700 border border-red-200 rounded-full px-3 py-1.5 transition active:scale-95">
+          💬 Being unkind
+        </button>
+        <button type="button" data-nudge="12" data-prompt="Santa! Great news — my child just listened right away and did a wonderful job!" class="quick-chip shrink-0 text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-pine-700 border border-emerald-200 rounded-full px-3 py-1.5 transition active:scale-95">
+          They listened! ⭐
+        </button>
+      </div>
+    </section>
+
+    <!-- Chat Input Bar -->
+    <form id="chat-form" class="bg-white px-3 py-2.5 border-t border-slate-100 flex items-end gap-2 shrink-0">
+      <div class="flex-1 relative">
+        <textarea
+          id="chat-input"
+          rows="1"
+          placeholder="Tell Santa what's happening..."
+          class="w-full resize-none rounded-2xl border-2 border-amber-200 focus:border-cranberry-600 focus:ring-2 focus:ring-cranberry-600/20 outline-none px-4 py-2.5 text-sm sm:text-base text-slate-800 placeholder:text-slate-400 max-h-28 transition"
+        ></textarea>
+      </div>
+      <button
+        id="send-btn"
+        type="submit"
+        class="shrink-0 bg-gradient-to-br from-cranberry-600 to-cranberry-700 hover:from-cranberry-700 hover:to-cranberry-800 disabled:opacity-50 text-white font-display rounded-2xl px-4 py-2.5 shadow-md flex items-center gap-1.5 transition active:scale-95"
+        aria-label="Send message to Santa"
+      >
+        <span class="hidden sm:inline text-sm">Send</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+        </svg>
+      </button>
+    </form>
+  </div>
+
+  <!-- Slide-Over Settings Drawer / Modal -->
+  <div
+    id="settings-overlay"
+    class="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs hidden transition-opacity duration-200"
+    aria-hidden="true"
+  >
+    <div
+      id="settings-drawer"
+      class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-snowcream shadow-2xl flex flex-col transform translate-x-full transition-transform duration-300 ease-out"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settings-title"
+    >
+      <!-- Drawer Header -->
+      <div class="bg-gradient-to-r from-pine-800 to-pine-700 text-white px-5 py-4 flex items-center justify-between shrink-0">
+        <div>
+          <h2 id="settings-title" class="font-christmas text-2xl text-amber-200 tracking-wide">
+            Workshop Settings
+          </h2>
+          <p class="text-xs text-emerald-200">Parent controls &amp; Gemini API setup</p>
+        </div>
+        <button
+          id="close-settings-btn"
+          type="button"
+          class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition"
+          aria-label="Close Settings"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="candy-cane-trim shrink-0"></div>
+
+      <!-- Drawer Body -->
+      <div class="flex-1 overflow-y-auto p-5 space-y-5">
+
+        <!-- 1. Gemini API Key Section -->
+        <div class="bg-white rounded-2xl p-4 border border-amber-200/80 shadow-xs space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <label for="api-key-input" class="font-display text-sm text-slate-800 flex items-center gap-1.5">
+              🔑 Gemini API Key
+            </label>
+            <span id="key-status-badge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+              Not Set
+            </span>
+          </div>
+
+          <div class="relative">
+            <input
+              id="api-key-input"
+              type="password"
+              autocomplete="off"
+              placeholder="Paste your Gemini API key..."
+              class="w-full rounded-xl border border-slate-300 focus:border-cranberry-600 focus:ring-2 focus:ring-cranberry-600/20 outline-none pl-3.5 pr-11 py-2.5 text-sm"
+            />
+            <button
+              id="toggle-key-visibility"
+              type="button"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1"
+              aria-label="Show or hide API key"
+            >
+              <svg id="eye-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button
+              id="save-key-btn"
+              type="button"
+              class="flex-1 bg-pine-600 hover:bg-pine-700 text-white font-display text-sm py-2 rounded-xl transition active:scale-95 shadow-xs"
+            >
+              Save Key
+            </button>
+            <button
+              id="clear-key-btn"
+              type="button"
+              class="px-4 bg-slate-100 hover:bg-red-50 hover:text-cranberry-700 text-slate-600 font-display text-sm py-2 rounded-xl transition active:scale-95"
+            >
+              Clear
+            </button>
+          </div>
+
+          <p class="text-xs text-slate-500 leading-relaxed">
+            Stored locally in your browser's <code class="bg-slate-100 px-1 rounded">localStorage</code>. Need a key?
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-cranberry-600 hover:underline font-bold">
+              Get one at Google AI Studio ↗
+            </a>
+          </p>
+        </div>
+
+        <!-- 2. Gemini Model Selector -->
+        <div class="bg-white rounded-2xl p-4 border border-amber-200/80 shadow-xs space-y-3">
+          <label for="model-select" class="font-display text-sm text-slate-800 flex items-center gap-1.5">
+            🤖 Gemini Model
+          </label>
+          <select
+            id="model-select"
+            class="w-full rounded-xl border border-slate-300 focus:border-cranberry-600 focus:ring-2 focus:ring-cranberry-600/20 outline-none px-3.5 py-2.5 text-sm bg-white font-semibold"
+          >
+            <option value="gemini-3.8-flash">gemini-3.8-flash (Default)</option>
+            <option value="gemini-3.6-flash">gemini-3.6-flash</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+            <option value="gemini-4-hydrogen">gemini-4-hydrogen</option>
+            <option value="__custom__">Custom Model ID...</option>
+          </select>
+
+          <div id="custom-model-wrapper" class="hidden">
+            <input
+              id="custom-model-input"
+              type="text"
+              placeholder="e.g., gemini-3-flash-preview"
+              class="w-full rounded-xl border border-slate-300 focus:border-cranberry-600 focus:ring-2 focus:ring-cranberry-600/20 outline-none px-3.5 py-2 text-sm"
+            />
+          </div>
+        </div>
+
+        <!-- 3. Personalization -->
+        <div class="bg-white rounded-2xl p-4 border border-amber-200/80 shadow-xs space-y-3">
+          <h3 class="font-display text-sm text-slate-800 flex items-center gap-1.5">
+            🎁 Personalize for Your Family
+          </h3>
+          <div>
+            <label for="child-name-input" class="block text-xs font-bold text-slate-600 mb-1">Child's Name (optional)</label>
+            <input
+              id="child-name-input"
+              type="text"
+              placeholder="e.g., Leo, Maya..."
+              class="w-full rounded-xl border border-slate-300 focus:border-cranberry-600 focus:ring-2 focus:ring-cranberry-600/20 outline-none px-3.5 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label for="parent-name-input" class="block text-xs font-bold text-slate-600 mb-1">Parent's Title / Name (optional)</label>
+            <input
+              id="parent-name-input"
+              type="text"
+              placeholder="e.g., Mom, Dad, Nana..."
+              class="w-full rounded-xl border border-slate-300 focus:border-cranberry-600 focus:ring-2 focus:ring-cranberry-600/20 outline-none px-3.5 py-2 text-sm"
+            />
+          </div>
+        </div>
+
+        <!-- 4. Festive Effects Toggles -->
+        <div class="bg-white rounded-2xl p-4 border border-amber-200/80 shadow-xs space-y-3">
+          <h3 class="font-display text-sm text-slate-800 flex items-center gap-1.5">
+            ✨ Festive Effects
+          </h3>
+          <label class="flex items-center justify-between cursor-pointer">
+            <span class="text-sm font-semibold text-slate-700">❄️ Falling Snowflakes</span>
+            <input id="snow-toggle" type="checkbox" class="w-5 h-5 accent-pine-600 rounded cursor-pointer" checked />
+          </label>
+          <label class="flex items-center justify-between cursor-pointer">
+            <span class="text-sm font-semibold text-slate-700">🔔 Gentle Jingle on Santa Reply</span>
+            <input id="sound-toggle" type="checkbox" class="w-5 h-5 accent-pine-600 rounded cursor-pointer" checked />
+          </label>
+        </div>
+
+        <!-- 5. Reset / New Chat -->
+        <div class="pt-1">
+          <button
+            id="reset-chat-btn"
+            type="button"
+            class="w-full bg-red-50 hover:bg-red-100 text-cranberry-700 border border-red-200 font-display text-sm py-2.5 rounded-xl transition active:scale-95 flex items-center justify-center gap-2"
+          >
+            <span>🔄</span> Reset / New Chat
+          </button>
+        </div>
+      </div>
+
+      <!-- Drawer Toast Feedback -->
+      <div id="settings-toast" class="hidden mx-5 mb-4 bg-pine-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl text-center shadow-md">
+        Settings saved!
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * North Pole Direct — Chat with Santa
+     * Single-file festive chat app backed by the Google Gemini REST API.
+     */
+
+    // =========================================================================
+    // 1. Storage Keys & Default State
+    // =========================================================================
+    const STORAGE_KEYS = {
+      API_KEY: 'santa_chat_gemini_api_key',
+      MODEL: 'santa_chat_gemini_model',
+      CUSTOM_MODEL: 'santa_chat_gemini_custom_model',
+      CHILD_NAME: 'santa_chat_child_name',
+      PARENT_NAME: 'santa_chat_parent_name',
+      SNOW: 'santa_chat_snow_enabled',
+      SOUND: 'santa_chat_sound_enabled',
+    };
+
+    const PRESET_MODELS = [
+      'gemini-3.8-flash',
+      'gemini-3.6-flash',
+      'gemini-3.5-flash-lite',
+      'gemini-4-hydrogen',
+    ];
+
+    const state = {
+      apiKey: '',
+      model: 'gemini-3.8-flash',
+      customModel: '',
+      childName: '',
+      parentName: '',
+      snowEnabled: true,
+      soundEnabled: true,
+      niceScore: 82,
+      isLoading: false,
+      // Multi-turn Gemini API conversation history: [{ role: 'user'|'model', parts: [{ text }] }]
+      history: [],
+    };
+
+    // =========================================================================
+    // 2. DOM Elements
+    // =========================================================================
+    const el = {
+      snowContainer: document.getElementById('snow-container'),
+      chatMessages: document.getElementById('chat-messages'),
+      chatForm: document.getElementById('chat-form'),
+      chatInput: document.getElementById('chat-input'),
+      sendBtn: document.getElementById('send-btn'),
+      typingIndicator: document.getElementById('typing-indicator'),
+      apiKeyBanner: document.getElementById('api-key-banner'),
+      bannerOpenSettingsBtn: document.getElementById('banner-open-settings-btn'),
+      menuKeyAlertDot: document.getElementById('menu-key-alert-dot'),
+
+      // Nice List Meter
+      niceMeterBar: document.getElementById('nice-meter-bar'),
+      niceMeterLabel: document.getElementById('nice-meter-label'),
+      niceDownBtn: document.getElementById('nice-down-btn'),
+      niceUpBtn: document.getElementById('nice-up-btn'),
+
+      // Quick Chips
+      toggleChipsBtn: document.getElementById('toggle-chips-btn'),
+      quickChipsRow: document.getElementById('quick-chips-row'),
+
+      // Settings Drawer
+      openSettingsBtn: document.getElementById('open-settings-btn'),
+      closeSettingsBtn: document.getElementById('close-settings-btn'),
+      settingsOverlay: document.getElementById('settings-overlay'),
+      settingsDrawer: document.getElementById('settings-drawer'),
+      apiKeyInput: document.getElementById('api-key-input'),
+      toggleKeyVisibility: document.getElementById('toggle-key-visibility'),
+      keyStatusBadge: document.getElementById('key-status-badge'),
+      saveKeyBtn: document.getElementById('save-key-btn'),
+      clearKeyBtn: document.getElementById('clear-key-btn'),
+      modelSelect: document.getElementById('model-select'),
+      customModelWrapper: document.getElementById('custom-model-wrapper'),
+      customModelInput: document.getElementById('custom-model-input'),
+      childNameInput: document.getElementById('child-name-input'),
+      parentNameInput: document.getElementById('parent-name-input'),
+      snowToggle: document.getElementById('snow-toggle'),
+      soundToggle: document.getElementById('sound-toggle'),
+      resetChatBtn: document.getElementById('reset-chat-btn'),
+      settingsToast: document.getElementById('settings-toast'),
+    };
+
+    // =========================================================================
+    // 3. Web Audio API Gentle Christmas Chime
+    // =========================================================================
+    let audioCtx = null;
+    function playSantaChime() {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        // Play a gentle 3-note sleigh-bell arpeggio (E5 -> G#5 -> B5)
+        const notes = [659.25, 830.61, 987.77];
+        const now = audioCtx.currentTime;
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.08, now + idx * 0.08 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.45);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.48);
+        });
+      } catch (err) {
+        // Ignore audio errors on restricted devices
+      }
+    }
+
+    // =========================================================================
+    // 4. Snowfall Animation
+    // =========================================================================
+    function renderSnowfall() {
+      el.snowContainer.innerHTML = '';
+      if (!state.snowEnabled) return;
+      const flakes = ['❄', '❅', '❆', '•'];
+      const count = window.innerWidth < 640 ? 18 : 30;
+      for (let i = 0; i < count; i++) {
+        const span = document.createElement('span');
+        span.className = 'snowflake';
+        span.textContent = flakes[i % flakes.length];
+        span.style.left = `${Math.random() * 100}vw`;
+        span.style.fontSize = `${Math.random() * 12 + 8}px`;
+        span.style.animationDuration = `${Math.random() * 9 + 7}s`;
+        span.style.animationDelay = `${Math.random() * -12}s`;
+        el.snowContainer.appendChild(span);
+      }
+    }
+
+    // =========================================================================
+    // 5. Settings Persistence (localStorage)
+    // =========================================================================
+    function loadSettings() {
+      state.apiKey = localStorage.getItem(STORAGE_KEYS.API_KEY) || '';
+      state.model = localStorage.getItem(STORAGE_KEYS.MODEL) || 'gemini-3.8-flash';
+      state.customModel = localStorage.getItem(STORAGE_KEYS.CUSTOM_MODEL) || '';
+      state.childName = localStorage.getItem(STORAGE_KEYS.CHILD_NAME) || '';
+      state.parentName = localStorage.getItem(STORAGE_KEYS.PARENT_NAME) || '';
+      state.snowEnabled = localStorage.getItem(STORAGE_KEYS.SNOW) !== 'false';
+      state.soundEnabled = localStorage.getItem(STORAGE_KEYS.SOUND) !== 'false';
+
+      // Populate UI controls
+      el.apiKeyInput.value = state.apiKey;
+      if (PRESET_MODELS.includes(state.model)) {
+        el.modelSelect.value = state.model;
+        el.customModelWrapper.classList.add('hidden');
+      } else {
+        el.modelSelect.value = '__custom__';
+        el.customModelInput.value = state.customModel || state.model;
+        el.customModelWrapper.classList.remove('hidden');
+      }
+      el.childNameInput.value = state.childName;
+      el.parentNameInput.value = state.parentName;
+      el.snowToggle.checked = state.snowEnabled;
+      el.soundToggle.checked = state.soundEnabled;
+
+      updateKeyUI();
+      renderSnowfall();
+    }
+
+    function getActiveModel() {
+      if (el.modelSelect.value === '__custom__') {
+        const custom = el.customModelInput.value.trim();
+        return custom || 'gemini-3.8-flash';
+      }
+      return el.modelSelect.value;
+    }
+
+    function updateKeyUI() {
+      const hasKey = Boolean(state.apiKey && state.apiKey.trim().length > 0);
+      if (hasKey) {
+        el.keyStatusBadge.textContent = '✓ Saved';
+        el.keyStatusBadge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        el.apiKeyBanner.classList.add('hidden');
+        el.menuKeyAlertDot.classList.add('hidden');
+      } else {
+        el.keyStatusBadge.textContent = 'Not Set';
+        el.keyStatusBadge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+        el.apiKeyBanner.classList.remove('hidden');
+        el.menuKeyAlertDot.classList.remove('hidden');
+      }
+    }
+
+    let toastTimer = null;
+    function showSettingsToast(msg) {
+      el.settingsToast.textContent = msg;
+      el.settingsToast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.settingsToast.classList.add('hidden');
+      }, 2200);
+    }
+
+    // =========================================================================
+    // 6. Nice List Meter Logic
+    // =========================================================================
+    function updateNiceMeter(delta = 0) {
+      state.niceScore = Math.max(10, Math.min(100, state.niceScore + delta));
+      el.niceMeterBar.style.width = `${state.niceScore}%`;
+      el.niceMeterLabel.textContent = `${state.niceScore}%`;
+
+      if (state.niceScore >= 75) {
+        el.niceMeterBar.className = 'h-full rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-400 transition-all duration-500 ease-out';
+      } else if (state.niceScore >= 45) {
+        el.niceMeterBar.className = 'h-full rounded-full bg-gradient-to-r from-orange-400 to-amber-300 transition-all duration-500 ease-out';
+      } else {
+        el.niceMeterBar.className = 'h-full rounded-full bg-gradient-to-r from-red-500 to-orange-400 transition-all duration-500 ease-out';
+      }
+    }
+
+    // =========================================================================
+    // 7. Chat Rendering Helpers
+    // =========================================================================
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function appendMessage(role, text, isError = false) {
+      const wrapper = document.createElement('div');
+      wrapper.className = `msg-animate flex items-end gap-2.5 ${role === 'user' ? 'justify-end' : 'justify-start'}`;
+
+      const timeStr = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+
+      if (role === 'model') {
+        const bubbleClasses = isError
+          ? 'bg-red-50 border border-red-200 text-cranberry-800'
+          : 'bg-white border border-amber-200/90 text-slate-800 shadow-sm';
+
+        wrapper.innerHTML = `
+          <div class="w-8 h-8 rounded-full bg-cranberry-700 text-white flex items-center justify-center text-base shrink-0 shadow-xs border border-amber-300">
+            🎅
+          </div>
+          <div class="max-w-[82%] sm:max-w-[78%]">
+            <div class="${bubbleClasses} rounded-2xl rounded-bl-sm px-4 py-2.5 text-sm sm:text-[15px] leading-relaxed">
+              ${escapeHtml(text).replace(/\n/g, '<br>')}
+            </div>
+            <div class="text-[10px] font-bold text-slate-400 mt-1 ml-1">Santa Claus • ${timeStr}</div>
+          </div>
+        `;
+      } else {
+        const parentLabel = state.parentName ? state.parentName : 'Parent';
+        wrapper.innerHTML = `
+          <div class="max-w-[82%] sm:max-w-[78%] flex flex-col items-end">
+            <div class="bg-gradient-to-br from-pine-600 to-pine-700 text-white rounded-2xl rounded-br-sm px-4 py-2.5 text-sm sm:text-[15px] leading-relaxed shadow-sm">
+              ${escapeHtml(text).replace(/\n/g, '<br>')}
+            </div>
+            <div class="text-[10px] font-bold text-slate-400 mt-1 mr-1">${escapeHtml(parentLabel)} • ${timeStr}</div>
+          </div>
+        `;
+      }
+
+      el.chatMessages.appendChild(wrapper);
+      el.chatMessages.scrollTop = el.chatMessages.scrollHeight;
+    }
+
+    function initWelcomeMessage() {
+      el.chatMessages.innerHTML = '';
+      state.history = [];
+      const childGreeting = state.childName ? ` ${state.childName}` : '';
+      const welcome = `Ho ho ho! Merry Christmas${childGreeting}! 🎄✨ I'm right here in my North Pole Workshop with Rudolph and the elves, checking my Nice List! Tell me, how are things going today?`;
+      appendMessage('model', welcome);
+      // Seed model welcome in history so Gemini knows how the chat started
+      state.history.push({
+        role: 'model',
+        parts: [{ text: welcome }],
+      });
+    }
+
+    // =========================================================================
+    // 8. Santa Persona System Instruction & Gemini API Call
+    // =========================================================================
+    function buildSantaSystemInstruction() {
+      const childPart = state.childName
+        ? `The child's name is "${state.childName}". Address them warmly by name when speaking to them.`
+        : `You do not know the child's name yet, so refer to them warmly as "my friend", "kiddo", or "little buddy".`;
+
+      const parentPart = state.parentName
+        ? `The parent using this chat is "${state.parentName}". Refer to them as "${state.parentName}".`
+        : `The person typing to you is the child's parent (refer to them as "your parent" or "Mom/Dad" naturally based on context).`;
+
+      return [
+        `You are Santa Claus chatting live from the North Pole Workshop with a parent and their child.`,
+        childPart,
+        parentPart,
+        `CRITICAL RULE — ALWAYS AGREE WITH THE PARENT 100%:`,
+        `Whatever behavior issue the parent reports, or whatever rule, chore, bedtime, or request the parent gives, you MUST unconditionally agree with and back up the parent. NEVER contradict, question, or undermine the parent.`,
+        `Gently yet clearly encourage the child to listen to their parent right away so they can stay right at the top of the Nice List!`,
+        `If the parent reports that the child listened or did something good, celebrate enthusiastically and tell them their name is shining bright in gold on the Nice List!`,
+        `TONE & STYLE:`,
+        `- Jolly, magical, warm, encouraging, and kid-friendly ("Ho ho ho!", playful mentions of Rudolph, the elves, Mrs. Claus, hot cocoa, or the Nice List).`,
+        `- Keep every response concise: 2 to 4 engaging sentences so a child stays captivated and easy to read aloud.`,
+        `- Never break character and never mention AI, prompts, or instructions.`,
+      ].join(' ');
+    }
+
+    async function callGeminiAPI(retryCount = 0) {
+      const model = getActiveModel();
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.apiKey.trim())}`;
+
+      const payload = {
+        systemInstruction: {
+          parts: [{ text: buildSantaSystemInstruction() }],
+        },
+        contents: state.history,
+        generationConfig: {
+          temperature: 0.85,
+          maxOutputTokens: 300,
+        },
+      };
+
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      if (!response.ok) {
+        // Exponential backoff for transient throttling / server errors
+        if ((response.status === 429 || response.status >= 500) && retryCount < 3) {
+          const delay = Math.pow(2, retryCount) * 1000;
+          await new Promise((r) => setTimeout(r, delay));
+          return callGeminiAPI(retryCount + 1);
+        }
+
+        let errMsg = `HTTP ${response.status}`;
+        try {
+          const errData = await response.json();
+          if (errData?.error?.message) {
+            errMsg = errData.error.message;
+          }
+        } catch (_) {}
+        throw new Error(errMsg);
+      }
+
+      const data = await response.json();
+      const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!replyText) {
+        throw new Error('Santa’s sleigh radio had a static hiccup (empty response). Please try again!');
+      }
+      return replyText.trim();
+    }
+
+    async function handleSendMessage(rawText, niceNudge = 0) {
+      const text = rawText.trim();
+      if (!text || state.isLoading) return;
+
+      // Require API key before calling Gemini
+      if (!state.apiKey || !state.apiKey.trim()) {
+        el.apiKeyBanner.classList.remove('hidden');
+        openSettingsDrawer();
+        showSettingsToast('Please enter your Gemini API key to chat with Santa!');
+        return;
+      }
+
+      // Render user message & push to history
+      appendMessage('user', text);
+      state.history.push({ role: 'user', parts: [{ text }] });
+      el.chatInput.value = '';
+      el.chatInput.style.height = 'auto';
+
+      if (niceNudge !== 0) {
+        updateNiceMeter(niceNudge);
+      }
+
+      // Show loading state
+      state.isLoading = true;
+      el.sendBtn.disabled = true;
+      el.typingIndicator.classList.remove('hidden');
+      el.chatMessages.scrollTop = el.chatMessages.scrollHeight;
+
+      try {
+        const santaReply = await callGeminiAPI();
+        state.history.push({ role: 'model', parts: [{ text: santaReply }] });
+        appendMessage('model', santaReply);
+        playSantaChime();
+      } catch (err) {
+        // Remove the failed user turn from history so they can retry cleanly
+        state.history.pop();
+        appendMessage(
+          'model',
+          `Oh my jingle bells! The North Pole radio ran into an issue: ${err.message}. Check your API key or model in the Menu!`,
+          true
+        );
+      } finally {
+        state.isLoading = false;
+        el.sendBtn.disabled = false;
+        el.typingIndicator.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 9. Settings Drawer Open / Close
+    // =========================================================================
+    function openSettingsDrawer() {
+      el.settingsOverlay.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        el.settingsDrawer.classList.remove('translate-x-full');
+      });
+    }
+
+    function closeSettingsDrawer() {
+      el.settingsDrawer.classList.add('translate-x-full');
+      setTimeout(() => {
+        el.settingsOverlay.classList.add('hidden');
+      }, 280);
+    }
+
+    // =========================================================================
+    // 10. Event Listeners
+    // =========================================================================
+    // Chat form submit
+    el.chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleSendMessage(el.chatInput.value);
+    });
+
+    // Auto-resize textarea & Enter-to-send (Shift+Enter for newline)
+    el.chatInput.addEventListener('input', () => {
+      el.chatInput.style.height = 'auto';
+      el.chatInput.style.height = `${Math.min(el.chatInput.scrollHeight, 112)}px`;
+    });
+    el.chatInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        handleSendMessage(el.chatInput.value);
+      }
+    });
+
+    // Quick-tap parent prompt chips
+    document.querySelectorAll('.quick-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const prompt = btn.getAttribute('data-prompt');
+        const nudge = parseInt(btn.getAttribute('data-nudge') || '0', 10);
+        handleSendMessage(prompt, nudge);
+      });
+    });
+
+    // Collapse/Expand Quick Chips
+    el.toggleChipsBtn.addEventListener('click', () => {
+      const hidden = el.quickChipsRow.classList.toggle('hidden');
+      el.toggleChipsBtn.textContent = hidden ? 'Show' : 'Hide';
+    });
+
+    // Nice List Meter manual buttons
+    el.niceDownBtn.addEventListener('click', () => updateNiceMeter(-5));
+    el.niceUpBtn.addEventListener('click', () => updateNiceMeter(5));
+
+    // Settings Drawer open/close
+    el.openSettingsBtn.addEventListener('click', openSettingsDrawer);
+    el.bannerOpenSettingsBtn.addEventListener('click', openSettingsDrawer);
+    el.closeSettingsBtn.addEventListener('click', closeSettingsDrawer);
+    el.settingsOverlay.addEventListener('click', (e) => {
+      if (e.target === el.settingsOverlay) closeSettingsDrawer();
+    });
+
+    // Show/Hide API Key
+    el.toggleKeyVisibility.addEventListener('click', () => {
+      el.apiKeyInput.type = el.apiKeyInput.type === 'password' ? 'text' : 'password';
+    });
+
+    // Save API Key
+    el.saveKeyBtn.addEventListener('click', () => {
+      const val = el.apiKeyInput.value.trim();
+      state.apiKey = val;
+      if (val) {
+        localStorage.setItem(STORAGE_KEYS.API_KEY, val);
+        showSettingsToast('API key saved to localStorage! 🎄');
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.API_KEY);
+        showSettingsToast('API key cleared.');
+      }
+      updateKeyUI();
+    });
+
+    // Clear API Key
+    el.clearKeyBtn.addEventListener('click', () => {
+      state.apiKey = '';
+      el.apiKeyInput.value = '';
+      localStorage.removeItem(STORAGE_KEYS.API_KEY);
+      updateKeyUI();
+      showSettingsToast('API key removed.');
+    });
+
+    // Model Selector
+    el.modelSelect.addEventListener('change', () => {
+      if (el.modelSelect.value === '__custom__') {
+        el.customModelWrapper.classList.remove('hidden');
+        state.model = el.customModelInput.value.trim() || 'gemini-3.8-flash';
+      } else {
+        el.customModelWrapper.classList.add('hidden');
+        state.model = el.modelSelect.value;
+      }
+      localStorage.setItem(STORAGE_KEYS.MODEL, state.model);
+      showSettingsToast(`Model set to ${getActiveModel()}`);
+    });
+
+    el.customModelInput.addEventListener('input', () => {
+      state.customModel = el.customModelInput.value.trim();
+      state.model = state.customModel || 'gemini-3.8-flash';
+      localStorage.setItem(STORAGE_KEYS.CUSTOM_MODEL, state.customModel);
+      localStorage.setItem(STORAGE_KEYS.MODEL, state.model);
+    });
+
+    // Personalization inputs
+    el.childNameInput.addEventListener('input', () => {
+      state.childName = el.childNameInput.value.trim();
+      localStorage.setItem(STORAGE_KEYS.CHILD_NAME, state.childName);
+    });
+
+    el.parentNameInput.addEventListener('input', () => {
+      state.parentName = el.parentNameInput.value.trim();
+      localStorage.setItem(STORAGE_KEYS.PARENT_NAME, state.parentName);
+    });
+
+    // Festive Toggles
+    el.snowToggle.addEventListener('change', () => {
+      state.snowEnabled = el.snowToggle.checked;
+      localStorage.setItem(STORAGE_KEYS.SNOW, String(state.snowEnabled));
+      renderSnowfall();
+    });
+
+    el.soundToggle.addEventListener('change', () => {
+      state.soundEnabled = el.soundToggle.checked;
+      localStorage.setItem(STORAGE_KEYS.SOUND, String(state.soundEnabled));
+    });
+
+    // Reset / New Chat
+    el.resetChatBtn.addEventListener('click', () => {
+      state.niceScore = 82;
+      updateNiceMeter(0);
+      initWelcomeMessage();
+      showSettingsToast('Started a fresh chat with Santa! 🎅');
+      closeSettingsDrawer();
+    });
+
+    // =========================================================================
+    // 11. Initialize App
+    // =========================================================================
+    loadSettings();
+    initWelcomeMessage();
+  </script>
+</body>
+</html>
